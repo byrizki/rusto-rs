@@ -164,6 +164,9 @@ struct OcrRequest {
     /// Not part of the Mistral schema. Apply the EXIF orientation before OCR; when absent the server's
     /// `autorotate` setting (default off) applies. EXIF tags are not always accurate.
     autorotate: Option<bool>,
+    /// Not part of the Mistral schema. Order lines column by column (rusto-core's layout-free reading-order
+    /// heuristic, `OcrRunOptions::layout_reading`) before building `markdown`. Default off.
+    layout_reading: Option<bool>,
 }
 
 #[derive(Deserialize)]
@@ -313,7 +316,7 @@ async fn ocr(
     let size = imagesize::blob_size(&bytes)
         .map_err(|_| bad_request("document is not a recognizable image"))?;
 
-    let (lines, blocks) = run_ocr(&state, &model, bytes).await?;
+    let (lines, blocks) = run_ocr(&state, &model, bytes, req.layout_reading.unwrap_or(false)).await?;
     let text_angle = text_angle(&lines);
     let markdown = lines
         .iter()
@@ -455,6 +458,7 @@ async fn run_ocr(
     state: &Arc<AppState>,
     model: &str,
     bytes: Vec<u8>,
+    layout_reading: bool,
 ) -> Result<(Vec<Line>, Vec<Block>), ApiError> {
     let server_error = |m: String| ApiError(StatusCode::INTERNAL_SERVER_ERROR, "server_error", m);
 
@@ -474,7 +478,8 @@ async fn run_ocr(
     // Inference is CPU-bound and cannot be interrupted; run it off the async threads
     // and always return the engine to the pool.
     let (engine, result) = tokio::task::spawn_blocking(move || {
-        let r = engine.detect_text(&ImageSource::Bytes(bytes), &OcrRunOptions::default());
+        let options = OcrRunOptions::default().with_layout_reading(layout_reading);
+        let r = engine.detect_text(&ImageSource::Bytes(bytes), &options);
         (engine, r)
     })
     .await
