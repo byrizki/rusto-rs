@@ -167,6 +167,9 @@ struct OcrRequest {
     /// Not part of the Mistral schema. Order lines column by column (rusto-core's layout-free reading-order
     /// heuristic, `OcrRunOptions::layout_reading`) before building `markdown`. Default off.
     layout_reading: Option<bool>,
+    /// Not part of the Mistral schema. Profile the image and pick detection, optimization and calibration
+    /// settings for it (rusto-core's `OcrRunOptions::auto_config`: illumination flattening, auto-levels). Default off.
+    auto_config: Option<bool>,
 }
 
 #[derive(Deserialize)]
@@ -316,7 +319,7 @@ async fn ocr(
     let size = imagesize::blob_size(&bytes)
         .map_err(|_| bad_request("document is not a recognizable image"))?;
 
-    let (lines, blocks) = run_ocr(&state, &model, bytes, req.layout_reading.unwrap_or(false)).await?;
+    let (lines, blocks) = run_ocr(&state, &model, bytes, req.layout_reading.unwrap_or(false), req.auto_config.unwrap_or(false)).await?;
     let text_angle = text_angle(&lines);
     let markdown = lines
         .iter()
@@ -459,6 +462,7 @@ async fn run_ocr(
     model: &str,
     bytes: Vec<u8>,
     layout_reading: bool,
+    auto_config: bool,
 ) -> Result<(Vec<Line>, Vec<Block>), ApiError> {
     let server_error = |m: String| ApiError(StatusCode::INTERNAL_SERVER_ERROR, "server_error", m);
 
@@ -478,7 +482,7 @@ async fn run_ocr(
     // Inference is CPU-bound and cannot be interrupted; run it off the async threads
     // and always return the engine to the pool.
     let (engine, result) = tokio::task::spawn_blocking(move || {
-        let options = OcrRunOptions::default().with_layout_reading(layout_reading);
+        let options = OcrRunOptions::default().with_layout_reading(layout_reading).with_auto_config(auto_config);
         let r = engine.detect_text(&ImageSource::Bytes(bytes), &options);
         (engine, r)
     })
