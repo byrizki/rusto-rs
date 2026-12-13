@@ -226,3 +226,38 @@ async fn pages_carry_blocks() {
     assert_eq!(blocks[0]["layout_type"], "Text");
     assert!(blocks[0]["text"].as_str().unwrap().len() > 3);
 }
+
+#[tokio::test]
+async fn layout_reading_and_auto_config_are_accepted() {
+    let Some(app) = app(None) else {
+        eprintln!("OCR_MODELS_DIR not set; skipping");
+        return;
+    };
+    for opts in [
+        serde_json::json!({"layout_reading": true}),
+        serde_json::json!({"auto_config": true}),
+        serde_json::json!({"layout_reading": true, "auto_config": true}),
+    ] {
+        let mut body = serde_json::json!({"document": {"type": "image_url", "image_url": data_uri(FIXTURE)}});
+        body.as_object_mut()
+            .unwrap()
+            .extend(opts.as_object().unwrap().clone());
+        let (status, v) = post(app.clone(), None, body).await;
+        assert_eq!(status, StatusCode::OK, "{opts}: {v}");
+        let md = v["pages"][0]["markdown"].as_str().unwrap();
+        assert!(!md.trim().is_empty(), "{opts}: expected recognized text, got {v}");
+    }
+}
+
+#[tokio::test]
+async fn rejects_non_boolean_options() {
+    let Some(app) = app(None) else {
+        return;
+    };
+    for field in ["layout_reading", "auto_config"] {
+        let mut body = serde_json::json!({"document": {"type": "image_url", "image_url": data_uri(FIXTURE)}});
+        body[field] = serde_json::json!("yes");
+        let (status, _) = post(app.clone(), None, body).await;
+        assert!(status.is_client_error(), "{field}: {status}");
+    }
+}

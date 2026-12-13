@@ -21,6 +21,10 @@ with Mistral's official SDKs.
   (`mistral-ocr-*`) and no model use the default; any other name is a 400. Models load on first use.
 - `autorotate` (request field, non-Mistral): apply the EXIF orientation to the pixels before detection. Off by
   default, because EXIF tags are not always accurate; `OCR_AUTOROTATE=true` changes the server default.
+- `layout_reading` (request field, non-Mistral): order lines column by column with rusto-core's layout-free
+  reading-order heuristic before building `markdown`. Off by default.
+- `auto_config` (request field, non-Mistral): profile the image and pick detection, optimization and calibration
+  settings for it (rusto-core's `OcrRunOptions::auto_config`). Off by default.
 - `GET /v1/models`, `GET /health`, optional bearer-token auth, Mistral's error envelope.
 
 Not supported: PDFs, tables, headers and footers as separate output, image extraction, confidence options,
