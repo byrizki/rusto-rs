@@ -735,7 +735,7 @@ fn test_issue25_chronam_dense_page_real_image_layout_and_c_ffi() {
         panic!("Expected structured text results");
     };
 
-    assert_eq!(lines.len(), 243, "Dense chronicling america page must detect 243 clustered lines");
+    assert_eq!(lines.len(), 237, "Dense chronicling america page must detect 237 clustered lines");
     assert!(lines[0].text.starts_with("All Orders in"));
     assert!(lines[0].region_id.is_some(), "region_id should be populated when layout is enabled");
     assert!(lines[0].layout_type.is_some(), "layout_type should be populated when layout is enabled");
@@ -803,7 +803,7 @@ fn test_issue25_chronam_dense_page_real_image_layout_and_c_ffi() {
         )
     };
     assert_eq!(ret, 0, "rocr_detect_text_file should succeed");
-    assert_eq!(c_count, 243, "C FFI must return 243 clustered lines");
+    assert_eq!(c_count, 237, "C FFI must return 237 clustered lines");
     assert!(!c_results.is_null());
 
     unsafe {

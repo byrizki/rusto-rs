@@ -18,11 +18,20 @@ pub struct WordInfo {
 #[derive(Clone, Debug)]
 pub struct CtcDecoder {
     pub chars: Vec<String>,
+    /// Insert a space where blank CTC steps between two Latin characters carry
+    /// some space probability. Off by default: it changes the spacing of
+    /// existing output (e.g. "NAVY" can become "NAV Y").
+    pub space_recovery: bool,
 }
 
 impl CtcDecoder {
     pub fn new(chars: Vec<String>) -> Self {
-        Self { chars }
+        Self { chars, space_recovery: false }
+    }
+
+    pub fn with_space_recovery(mut self, enabled: bool) -> Self {
+        self.space_recovery = enabled;
+        self
     }
 
     pub fn from_model_character_list(mut list: Vec<String>) -> Self {
@@ -67,7 +76,7 @@ impl CtcDecoder {
                     for c in chars {
                         list.push(c);
                     }
-                    return Self { chars: list };
+                    return Self::new(list);
                 }
             }
         } else if trimmed.starts_with('[') {
@@ -82,7 +91,7 @@ impl CtcDecoder {
         }
         list.push(" ".to_string());
         list.insert(0, "blank".to_string());
-        Self { chars: list }
+        Self::new(list)
     }
 
     pub fn decode_linenet_tokens(&self, ids: &[i32], confs: &[f32], max_len: usize) -> Option<(String, f32)> {
@@ -199,7 +208,7 @@ impl CtcDecoder {
         if !chars.contains(&" ".to_string()) {
             chars.push(" ".to_string());
         }
-        Self { chars }
+        Self::new(chars)
     }
 
     pub fn decode(
@@ -241,7 +250,7 @@ impl CtcDecoder {
                 }
             }
 
-            let space_idx = self.chars.iter().position(|s| s == " ");
+            let space_idx = if self.space_recovery { self.chars.iter().position(|s| s == " ") } else { None };
             let est_size = selection.iter().filter(|&&s| s).count().max(1);
             let mut conf_list = Vec::with_capacity(est_size);
             let mut chars = Vec::with_capacity(est_size);
@@ -320,7 +329,7 @@ impl CtcDecoder {
         let mut text = String::new();
         let mut char_scores = Vec::new();
         let mut last_idx = 0usize;
-        let space_idx = self.chars.iter().position(|s| s == " ");
+        let space_idx = if self.space_recovery { self.chars.iter().position(|s| s == " ") } else { None };
         let mut prev_selected_step: Option<usize> = None;
         let mut prev_ch = String::new();
 
@@ -562,6 +571,11 @@ mod linenet_tests {
         preds[[0, 5, 0]] = 0.99; // blank
         preds[[0, 6, 2]] = 0.96; // 'B'
 
+        // Off by default: the gap is not turned into a space.
+        let (results, _) = dec.decode(preds.clone(), false, &[], 0.0);
+        assert_eq!(results[0].0, "AB");
+
+        let dec = dec.with_space_recovery(true);
         let (results, _) = dec.decode(preds, false, &[], 0.0);
         assert_eq!(results.len(), 1);
         assert_eq!(results[0].0, "A B");
@@ -579,5 +593,8 @@ mod linenet_tests {
         let single = dec.decode_single_crop(&flat, 8, 4);
         assert!(single.is_some());
         assert_eq!(single.unwrap().0, "A B");
+
+        let plain = CtcDecoder { space_recovery: false, ..dec };
+        assert_eq!(plain.decode_single_crop(&flat, 8, 4).unwrap().0, "AB");
     }
 }

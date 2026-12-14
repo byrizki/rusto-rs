@@ -159,7 +159,7 @@ impl DetConfig {
             ocr_version: OcrVersion::PpOcrV6,
             task_type: TaskType::Det,
             model_path,
-            limit_side_len: 960,
+            limit_side_len: 736,
             limit_type: "min".to_string(),
             mean: [0.5, 0.5, 0.5],
             std: [0.5, 0.5, 0.5],
@@ -181,7 +181,7 @@ impl DetConfig {
             ocr_version: OcrVersion::PpOcrV5,
             task_type: TaskType::Det,
             model_path,
-            limit_side_len: 960,
+            limit_side_len: 736,
             limit_type: "min".to_string(),
             mean: [0.5, 0.5, 0.5],
             std: [0.5, 0.5, 0.5],
@@ -203,7 +203,7 @@ impl DetConfig {
             ocr_version: OcrVersion::PpOcrV4,
             task_type: TaskType::Det,
             model_path,
-            limit_side_len: 960,
+            limit_side_len: 736,
             limit_type: "min".to_string(),
             mean: [0.5, 0.5, 0.5],
             std: [0.5, 0.5, 0.5],
@@ -231,6 +231,8 @@ pub struct RecConfig {
     pub rec_batch_num: i32,
     pub rec_workers: Option<usize>,
     pub max_rec_workers: usize,
+    /// Insert a space where the CTC output has a word gap (Latin text only). Off by default.
+    pub space_recovery: bool,
     pub engine_cfg: EngineConfig,
 }
 
@@ -252,6 +254,7 @@ impl RecConfig {
             rec_batch_num: 1,
             rec_workers: None,
             max_rec_workers: 8,
+            space_recovery: false,
             engine_cfg: EngineConfig::default(),
         }
     }
@@ -269,6 +272,7 @@ impl RecConfig {
             rec_batch_num: 1,
             rec_workers: None,
             max_rec_workers: 8,
+            space_recovery: false,
             engine_cfg: EngineConfig::default(),
         }
     }
@@ -286,6 +290,7 @@ impl RecConfig {
             rec_batch_num: 1,
             rec_workers: None,
             max_rec_workers: 8,
+            space_recovery: false,
             engine_cfg: EngineConfig::default(),
         }
     }

@@ -105,7 +105,7 @@ export const defaultOcrConfig: OcrConfig = {
   maxSideLen: 1920,
   minSideLen: 480,
   widthHeightRatio: -1,
-  detectionLimitSideLen: 960,
+  detectionLimitSideLen: 736,
   detectionLimitType: 'min',
   postprocessThreshold: 0.3,
   postprocessBoxThreshold: 0.6,

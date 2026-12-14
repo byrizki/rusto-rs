@@ -27,10 +27,10 @@ pub fn decoder_from_cfg(
     session: &impl InferenceSession,
 ) -> Result<CtcDecoder, CoreError> {
     if let Some(list) = session.get_character_list("character") {
-        return Ok(CtcDecoder::from_model_character_list(list));
+        return Ok(CtcDecoder::from_model_character_list(list).with_space_recovery(cfg.space_recovery));
     }
     if let Some(path) = &cfg.rec_keys_path {
-        return CtcDecoder::from_keys_file(path);
+        return CtcDecoder::from_keys_file(path).map(|d| d.with_space_recovery(cfg.space_recovery));
     }
     Err(CoreError::Preprocess("no character list found for recognizer".to_string()))
 }
