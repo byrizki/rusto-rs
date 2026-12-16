@@ -26,7 +26,7 @@
 
   <ItemGroup>
     <!-- Needed by netstandard2.1; net6.0+ provides this from shared framework. -->
-    <PackageReference Include="System.Text.Json" Version="8.0.5" />
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
 
     <None Include="runtimes\**\*" Pack="true" PackagePath="runtimes\" />
     <None Include="README.md" Pack="true" PackagePath="\" />
