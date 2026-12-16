@@ -14,10 +14,10 @@ export const ocrProfilePresets: OcrProfilePreset[] = [
   {
     id: 'ppv6',
     name: 'PP-OCRv6',
-    description: 'Default bilingual pipeline (min 960px, slow box scoring, dilation enabled).',
+    description: 'Default bilingual pipeline (min 736px, slow box scoring, dilation enabled).',
     modelId: 'ppocrv6-tiny',
     config: {
-      detectionLimitSideLen: 960,
+      detectionLimitSideLen: 736,
       detectionLimitType: 'min',
       postprocessThreshold: 0.3,
       postprocessBoxThreshold: 0.6,
@@ -58,10 +58,10 @@ export const ocrProfilePresets: OcrProfilePreset[] = [
   {
     id: 'ppv5',
     name: 'PP-OCRv5',
-    description: 'Mobile document preset (min 960px, box threshold 0.5, dilation enabled).',
+    description: 'Mobile document preset (min 736px, box threshold 0.5, dilation enabled).',
     modelId: 'ppocrv5-mobile',
     config: {
-      detectionLimitSideLen: 960,
+      detectionLimitSideLen: 736,
       detectionLimitType: 'min',
       postprocessThreshold: 0.3,
       postprocessBoxThreshold: 0.5,

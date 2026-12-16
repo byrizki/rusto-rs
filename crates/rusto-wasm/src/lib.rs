@@ -213,6 +213,12 @@ impl RtenOcrPipeline {
         })
     }
 
+    /// Insert spaces at CTC word gaps in Latin text (off by default).
+    #[wasm_bindgen(js_name = setSpaceRecovery)]
+    pub fn set_space_recovery(&mut self, enabled: bool) {
+        self.decoder.space_recovery = enabled;
+    }
+
     #[wasm_bindgen(js_name = setLayoutModel)]
     pub fn set_layout_model(&mut self, layout_data: Vec<u8>) -> Result<(), String> {
         let model = WasmBackendModel::from_bytes(layout_data)?;

@@ -22,7 +22,7 @@ pub struct ModelPreset {
 
 /// Default preset configuration for PP-OCRv6 models
 pub const PPV6_MODEL_CONFIG: ModelPreset = ModelPreset {
-    det_limit_side_len: 960,
+    det_limit_side_len: 736,
     det_limit_type: "min",
     det_thresh: 0.3,
     det_box_thresh: 0.6,
@@ -36,7 +36,7 @@ pub const PPV6_MODEL_CONFIG: ModelPreset = ModelPreset {
 
 /// Default preset configuration for PP-OCRv5 models
 pub const PPV5_MODEL_CONFIG: ModelPreset = ModelPreset {
-    det_limit_side_len: 960,
+    det_limit_side_len: 736,
     det_limit_type: "min",
     det_thresh: 0.3,
     det_box_thresh: 0.5,
@@ -270,6 +270,11 @@ struct RecognitionConfigJson {
     pub max_rec_workers_camel: Option<usize>,
     #[nserde(rename = "max_rec_workers")]
     pub max_rec_workers_snake: Option<usize>,
+
+    #[nserde(rename = "spaceRecovery")]
+    pub space_recovery_camel: Option<bool>,
+    #[nserde(rename = "space_recovery")]
+    pub space_recovery_snake: Option<bool>,
 }
 
 impl RecognitionConfigJson {
@@ -308,6 +313,9 @@ impl RecognitionConfigJson {
     }
     fn max_rec_workers(&self) -> Option<usize> {
         self.max_rec_workers_camel.or(self.max_rec_workers_snake)
+    }
+    fn space_recovery(&self) -> Option<bool> {
+        self.space_recovery_camel.or(self.space_recovery_snake)
     }
 }
 
@@ -691,6 +699,11 @@ struct FlatConfig {
     #[nserde(rename = "max_rec_workers")]
     pub max_rec_workers_snake: Option<usize>,
 
+    #[nserde(rename = "spaceRecovery")]
+    pub space_recovery_camel: Option<bool>,
+    #[nserde(rename = "space_recovery")]
+    pub space_recovery_snake: Option<bool>,
+
     #[nserde(rename = "useDet")]
     pub use_det_camel: Option<bool>,
     #[nserde(rename = "use_det")]
@@ -840,6 +853,9 @@ impl FlatConfig {
     }
     fn max_rec_workers(&self) -> Option<usize> {
         self.max_rec_workers_camel.or(self.max_rec_workers_snake)
+    }
+    fn space_recovery(&self) -> Option<bool> {
+        self.space_recovery_camel.or(self.space_recovery_snake)
     }
     fn use_det(&self) -> Option<bool> {
         self.use_det_camel.or(self.use_det_snake)
@@ -1241,6 +1257,9 @@ impl InitializeConfig {
         if let Some(max_workers) = flat.max_rec_workers().or_else(|| flat.recognition.as_ref().and_then(|r| r.max_rec_workers())) {
             config.rec.max_rec_workers = max_workers;
         }
+        if let Some(space) = flat.space_recovery().or_else(|| flat.recognition.as_ref().and_then(|r| r.space_recovery())) {
+            config.rec.space_recovery = space;
+        }
         if let Some(y_mult) = flat.layout.as_ref().and_then(|l| l.y_threshold_multiplier()) {
             config.global.y_threshold_multiplier = Some(y_mult);
         }
@@ -1551,5 +1570,25 @@ mod tests {
         assert_eq!(config.det.model_path, PathBuf::from("Cargo.toml"));
         assert_eq!(config.rec.model_path, PathBuf::from("models/PPOCR_v6_tiny/rec.mnn"));
         assert_eq!(config.rec.rec_keys_path, Some(PathBuf::from("models/PPOCR_v6_tiny/dict.txt")));
+    }
+
+    #[test]
+    fn test_ppv6_defaults_keep_736_and_no_space_recovery() {
+        let config = InitializeConfig::from_json(r#"{"modelPath": "models/PPOCR_v6_tiny"}"#).unwrap();
+        assert_eq!(config.det.limit_side_len, 736);
+        assert_eq!(config.det.limit_type, "min");
+        assert!(!config.rec.space_recovery);
+    }
+
+    #[test]
+    fn test_space_recovery_is_opt_in() {
+        for json in [
+            r#"{"modelPath": "models/PPOCR_v6_tiny", "recognition": {"space_recovery": true}}"#,
+            r#"{"modelPath": "models/PPOCR_v6_tiny", "recognition": {"spaceRecovery": true}}"#,
+            r#"{"modelPath": "models/PPOCR_v6_tiny", "spaceRecovery": true}"#,
+        ] {
+            let config = InitializeConfig::from_json(json).unwrap();
+            assert!(config.rec.space_recovery, "{json}");
+        }
     }
 }

@@ -789,6 +789,7 @@ impl RustO {
                 }
             }
         };
+        let decoder = decoder.with_space_recovery(config.rec.space_recovery);
 
         let mut pipeline = OcrPipeline::new(
             Box::new(det_session),
@@ -846,6 +847,7 @@ impl RustO {
                 }
             }
         };
+        let decoder = decoder.with_space_recovery(config.rec.space_recovery);
 
         let mut pipeline = OcrPipeline::new(
             Box::new(det_session),
