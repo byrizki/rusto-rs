@@ -11892,9 +11892,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"mermaid@npm:^12.3.0":
-  version: 12.3.0
-  resolution: "mermaid@npm:12.3.0"
+"mermaid@npm:^12.4.0":
+  version: 12.4.1
+  resolution: "mermaid@npm:12.4.1"
   dependencies:
     "@braintree/sanitize-url": ^7.1.2
     "@iconify/utils": ^3.0.2
@@ -11918,7 +11918,7 @@ __metadata:
     roughjs: ^4.6.6
     stylis: ^4.3.6
     ts-dedent: ^2.2.0
-  checksum: 8/3a64e903b52b753ab79f228e467521bab8a402d397cbd4e623a6d47373a7b04168a31446f4ab54421f74daa279f6da1f0150d16b4cc6da8e424ec48ddbd1cb13
+  checksum: 8/d2786b72693c5844546ff3522f9332ccd9d95113c629217bb0b0fa5fea612ec3d6488e3bcc288ee5c6189f2e3a5ec5defb079b08dd2b3bf178fc0537d479d001
   languageName: node
   linkType: hard
 
@@ -15347,7 +15347,7 @@ __metadata:
   dependencies:
     better-sqlite3: ^12.11.1
     docus: 5.15.0
-    mermaid: ^12.3.0
+    mermaid: ^12.4.0
     nuxt: ^4.7.0
     oxfmt: ^0.64.0
     oxlint: ^1.79.0
