@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "better-sqlite3": "^12.11.1",
-    "docus": "5.15.0",
+    "docus": "5.15.1",
     "mermaid": "^12.3.0",
     "nuxt": "^4.7.0"
   },
